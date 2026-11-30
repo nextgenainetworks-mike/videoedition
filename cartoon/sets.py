@@ -5,6 +5,7 @@ from ink import (stroke, fine, contour, blob, shape, ellipse_pts, dot, clip, dot
                  wood, scroll, medallion, glint, rng, INK, FINE, COBALT, SALMON, CREAM, MUSTARD, MOSS, SKIN_SH, LILAC)
 
 W, H = 1500, 2500
+WINDOWS = {}
 
 NIGHT = dict(sky0="#16275a", sky1="#1f3577", sky2="#2c4a9e", lit="#e48f84", lit2="#c9706a", sh="#22386f", sh2="#1a2b58",
              ground="#3b4e2c", ground_sh="#22324a", moon="#f6ecd2")
@@ -128,6 +129,7 @@ def pueblo(p=NIGHT, seed=2100):
         back.append(crack(x + w * 0.3, top + 60, seed + 60 + k, 90, 1.4, 2, 2.0))
         # shuttered window with louvre ticks
         wx, wy = x + w * 0.22, top + 120
+        WINDOWS.setdefault(seed, []).append((wx, wy))
         back.append(shape([(wx, wy), (wx + 110, wy), (wx + 110, wy + 170), (wx, wy + 170)], COBALT if k % 2 else MOSS, seed + 70 + k, 3.4))
         for j in range(8):
             back.append(fine([(wx + 8, wy + 16 + j * 19), (wx + 102, wy + 14 + j * 19)], 1.8, seed + 80 + k * 10 + j))
@@ -168,12 +170,12 @@ def cage(seed=2150, open_door=False):
     out.append(wood(-190, -20, 190, 10, seed + 1, plank=30))
     for k in range(10):
         x = -170 + k * 38
-        out.append(stroke([(x, -20), (x + 2, -300)], 5.0, seed + 10 + k, taper=(0.02, 0.02), press=0.1, col="#3d4566"))
+        out.append(stroke([(x, -20), (x + 2, -300)], 5.0, seed + 10 + k, taper=(0.02, 0.02), press=0.1, col="#c9b48a"))
     for y in (-300, -160):
-        out.append(stroke([(-185, y), (185, y)], 6.0, seed + 30 + y, taper=(0.02, 0.02), col="#3d4566"))
+        out.append(stroke([(-185, y), (185, y)], 6.0, seed + 30 + y, taper=(0.02, 0.02), col="#c9b48a"))
     out.append(glint(120, -296, 10))
     if open_door:
-        out.append(stroke([(190, -300), (300, -180), (300, -20)], 5, seed + 40, col="#3d4566"))
+        out.append(stroke([(190, -300), (300, -180), (300, -20)], 5, seed + 40, col="#c9b48a"))
     return out and "".join(out)
 
 

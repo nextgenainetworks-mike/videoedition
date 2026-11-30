@@ -36,6 +36,15 @@ def catmull(pts, closed=False, step=2.0):
         n = max(2, int(np.linalg.norm(P[1] - P[0]) / step))
         t = np.linspace(0, 1, n)[:, None]
         return P[0] * (1 - t) + P[1] * t
+    if closed and len(P) == 4:  # quads stay straight-edged (architecture, planks, belts)
+        out = []
+        for i in range(4):
+            a, b = P[i], P[(i + 1) % 4]
+            n = max(2, int(np.linalg.norm(b - a) / step))
+            t = np.linspace(0, 1, n, endpoint=False)[:, None]
+            out.append(a * (1 - t) + b * t)
+        out.append(P[:1])
+        return np.vstack(out)
     if closed:
         Q = np.vstack([P[-1], P, P[0], P[1]])
     else:
