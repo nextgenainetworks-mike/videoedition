@@ -370,6 +370,8 @@ def render_shot(si):
     n = b - a
     path = os.path.join(OUT, "shots", f"shot_{si + 1:02d}.mp4")
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path + ".done"):
+        return path
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", str(FPS),
                           "-i", "-", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
     for j in range(n):
@@ -377,6 +379,7 @@ def render_shot(si):
         p.stdin.write(im.tobytes())
     p.stdin.close()
     p.wait()
+    open(path + ".done", "w").close()
     return path
 
 
