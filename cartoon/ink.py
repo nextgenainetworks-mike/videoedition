@@ -286,7 +286,7 @@ def wood(x0, y0, x1, y1, seed, plank=46, horizontal=True, col=INK, w=2.2):
             y2 = min(y + plank * r.uniform(0.85, 1.1), y1)
             out.append(stroke([(x0, y2), ((x0 + x1) / 2, y2 + r.normal(0, 1.5)), (x1, y2)], w, seed + k,
                               col=col, taper=(0.03, 0.03), wob=0.6))
-            for j in range(int((x1 - x0) / 55)):
+            for j in range(int((x1 - x0) / 55) if y2 - y > 14 else 0):
                 gx = r.uniform(x0, x1)
                 gy = r.uniform(y + 6, y2 - 6)
                 out.append(fine([(gx, gy), (gx + r.uniform(10, 24), gy + r.normal(0, 1.2))], 1.6, seed + k * 50 + j))
@@ -299,7 +299,7 @@ def wood(x0, y0, x1, y1, seed, plank=46, horizontal=True, col=INK, w=2.2):
             x2 = min(x + plank * r.uniform(0.85, 1.1), x1)
             out.append(stroke([(x2, y0), (x2 + r.normal(0, 1.5), (y0 + y1) / 2), (x2, y1)], w, seed + k,
                               col=col, taper=(0.03, 0.03), wob=0.6))
-            for j in range(int((y1 - y0) / 55)):
+            for j in range(int((y1 - y0) / 55) if x2 - x > 14 else 0):
                 gy = r.uniform(y0, y1)
                 gx = r.uniform(x + 6, x2 - 6)
                 out.append(fine([(gx, gy), (gx + r.normal(0, 1.2), gy + r.uniform(10, 24))], 1.6, seed + k * 50 + j))

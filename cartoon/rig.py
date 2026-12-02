@@ -317,3 +317,46 @@ def seat_row(seed, y=0):
         out.append(shape(seat, "#2e2048", seed + k, 3.8))
         out.append(stroke([(x + 6, y + 4), (x + 85, y - 6), (x + 164, y + 4)], 4.0, seed + 20 + k, col="#e48f84", taper=(0.3, 0.3)))
     return cast.Part("".join(out), (-60, -20, 1560, 340), (0, 0))
+
+
+# ================= story 2: generic person rig =================
+def person_parts(who, head_spec=None):
+    import people as PP
+    hs = head_spec or who
+    key = who if who in PP.OUTFITS else "kid"
+    P = {}
+    for n in TITO_HEADS:
+        P["head_" + n] = part(("p_head", hs, n), lambda n=n: PP.head(PP.SPECS[hs], n, seed=sum(map(ord, hs))))
+    P["torso"] = part(("p_body", key), lambda: PP.body(key, seed=sum(map(ord, key)) * 3))
+    P["collar"] = part(("p_collar", key), lambda: PP.collar_part(key, seed=7))
+    for side, sd in (("L", -1), ("R", 1)):
+        P["arm" + side] = part(("p_arm", key, 0, side), lambda sd=sd: PP.arm(key, False, seed=11 + sd))
+        P["arm" + side + "up"] = part(("p_arm", key, 1, side), lambda sd=sd: PP.arm(key, True, seed=13 + sd))
+        for kind in ("open", "fist", "splay", "point", "grip"):
+            P[f"hand{side}_{kind}"] = part(("p_hand", key, kind, side),
+                                           lambda k=kind, sd=sd: PP.hand_part(key, k, lit=sd > 0, side=-sd, seed=17 + sd))
+    P["_geom"] = PP.geom(PP.OUTFITS[key]["build"])
+    return P
+
+
+def draw_person(canvas, M, t, a, seed=1):
+    P = a["_parts"]
+    G = P["_geom"]
+    g = lambda k, d=0.0: track(a.get(k, []), t, d)
+    expr = pick(a.get("expr", []), t, "neutral")
+    if expr not in ("shock", "joy") and blink_on(t, seed, 2.6 + (seed % 7) * 0.2):
+        expr = "blink"
+    breath = math.sin(t * 2 * math.pi / 3.0 + seed) * 0.012 + g("heave") * math.sin(t * 2 * math.pi * 2.2) * 0.03
+    sink = g("sink")
+    Mb = M @ T(0, g("dy")) @ R(g("lean")) @ S(1, 1 + breath)
+    place(canvas, P, "torso", Mb)
+    chuckle = g("chuckle") * math.sin(t * 2 * math.pi * 7) * 4
+    nx, ny = G["neck"]
+    place(canvas, P, "head_" + expr, Mb @ T(g("hx"), ny + sink * 30 + g("hy") + chuckle), rot=g("hrot") + math.sin(t * 1.7 + seed) * 0.8)
+    place(canvas, P, "collar", Mb, at=(0, G["collar"][1] + sink * 30))
+    for side in ("L", "R"):
+        sx, sy = G["sh" + side]
+        up = pick(a.get("up" + side, []), t, False)
+        Ma = place(canvas, P, "arm" + side + ("up" if up else ""), Mb, at=(sx, sy + sink * 40), rot=g("arm" + side, 6 if side == "L" else -6))
+        hk = pick(a.get("hand" + side, []), t, "open")
+        place(canvas, P, f"hand{side}_{hk}", Ma, at=(0, G["arm_len"] - 8), rot=g("wrist" + side) + math.sin(t * 9) * g("tremble") * 6)
