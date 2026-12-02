@@ -359,4 +359,9 @@ def draw_person(canvas, M, t, a, seed=1):
         up = pick(a.get("up" + side, []), t, False)
         Ma = place(canvas, P, "arm" + side + ("up" if up else ""), Mb, at=(sx, sy + sink * 40), rot=g("arm" + side, 6 if side == "L" else -6))
         hk = pick(a.get("hand" + side, []), t, "open")
-        place(canvas, P, f"hand{side}_{hk}", Ma, at=(0, G["arm_len"] - 8), rot=g("wrist" + side) + math.sin(t * 9) * g("tremble") * 6)
+        Mh = place(canvas, P, f"hand{side}_{hk}", Ma, at=(0, G["arm_len"] - 8), rot=g("wrist" + side) + math.sin(t * 9) * g("tremble") * 6)
+        pr = a.get("prop" + side)
+        if pr:
+            img, piv = pr["part"]
+            ox, oy = pr.get("at", (0, 70))
+            draw(canvas, img, Mh @ T(ox, oy) @ R(pr.get("rot", 0)) @ S(pr.get("s", 1.0)) @ T(-piv[0], -piv[1]))

@@ -76,11 +76,11 @@ def galleon(cx, cy, seed, s=1.0):
 
 
 # ------------------------------------------------------------------ A: ocean crossing at night
-def mar(seed=3000):
+def mar(seed=3000, ship=True):
     L = {}
     m, d = moon(1100, 420, 90, seed)
     L["sky"] = (sky_band([BLUE_D, "#22399a", BLUE, "#3d5fd0"], [500, 900, 1250], seed) + stars(seed + 5) + m, d)
-    L["back"] = (wave_row(1420, 40, "#1d3590", seed + 10, period=320) + galleon(700, 1500, seed + 20, 0.8), "")
+    L["back"] = (wave_row(1420, 40, "#1d3590", seed + 10, period=320) + (galleon(700, 1500, seed + 20, 0.8) if ship else ""), "")
     L["mid"] = (wave_row(1700, 70, BLUE, seed + 30, period=360), "")
     L["fore"] = (wave_row(2150, 120, "#1a2e86", seed + 40, period=420), "")
     return L
@@ -449,9 +449,38 @@ def telon(seed=3800):
     return L
 
 
-SETS2 = {"mar": mar, "orfanato": orfanato, "cocina": cocina, "cuba": cuba, "africa": africa, "alaska": alaska, "nome": nome,
+SETS2 = {"mar": mar, "mar_deck": lambda: mar(3001, ship=False), "orfanato": orfanato, "cocina": cocina, "cuba": cuba, "africa": africa, "alaska": alaska, "nome": nome,
          "mapa2": mapa2, "telon": telon}
 
 
 import sets as _sets
 _sets.SETS.update(SETS2)
+
+
+ROUTE_AK = [(1150, 1500), (1000, 1380), (880, 1300), (760, 1180), (620, 1120), (480, 1060), (350, 1000)]
+
+
+def mapa_alaska(seed=3900):
+    L = {}
+    L["sky"] = (rect(-50, -50, W + 50, H + 50, "#5a2a18", seed) + wood(-50, -50, W + 50, H + 50, seed + 1, plank=120), "")
+    out = [shape([(80, 260), (1420, 240), (1440, 2260), (60, 2280)], PALE, seed + 2, 4.4)]
+    out.append(blob([(160, 330), (1350, 320), (1370, 2190), (140, 2210)], "#9fc6ee", seed + 3, 1.0))
+    land = [(300, 500), (1300, 480), (1340, 1900), (1000, 1800), (800, 1700), (600, 1500), (420, 1300), (200, 1200), (180, 900), (260, 700)]
+    out.append(shape(land, "#eef2ff", seed + 4, 4.0))
+    out.append(ticks(land, 60, seed + 5, length=10, angle=0.4, w=1.5, col=BLUE, opacity=0.7))
+    for i in range(16):  # tiny spruce marks
+        r = rng(seed + 10 + i)
+        x, y = r.uniform(500, 1250), r.uniform(600, 1600)
+        out.append(blob([(x - 10, y), (x, y - 30), (x + 10, y)], TEAL_D, seed + 20 + i, 0.3))
+    for (x, y) in (ROUTE_AK[0], ROUTE_AK[-1]):
+        out.append(medallion(x, y, 20, seed + 40 + int(x), RED))
+    out.append(f'<text x="{ROUTE_AK[-1][0]}" y="{ROUTE_AK[-1][1] - 40}" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="56" fill="{BROWN}">NOME</text>')
+    out.append(f'<text x="{ROUTE_AK[0][0]}" y="{ROUTE_AK[0][1] + 80}" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="44" fill="{BROWN}">NENANA</text>')
+    L["back"] = ("".join(out), "")
+    L["mid"] = ("", "")
+    L["fore"] = ("", "")
+    return L
+
+
+SETS2["mapa_alaska"] = mapa_alaska
+_sets.SETS["mapa_alaska"] = mapa_alaska
